@@ -1,0 +1,1647 @@
+[
+ {
+  "name": "c2-standard-4/A_cpu15x1_r8",
+  "machine_type": "c2-standard-4",
+  "workload": "A_cpu15x1_r8",
+  "rate_per_s": 8,
+  "duration_s": 6,
+  "cores": 1,
+  "clock_hz": 3100200000.0,
+  "memory_gb": 15.63,
+  "services": {
+   "s1": {
+    "threads": 1,
+    "demand_s": 0.039749
+   }
+  },
+  "nodes": {
+   "n1": "s1"
+  },
+  "edges": [],
+  "cpu_used_without_limit_m": 314.6,
+  "limits_m": [
+   270,
+   290,
+   310,
+   340,
+   360,
+   380,
+   410,
+   460,
+   520,
+   630
+  ],
+  "load_tests_per_limit": 40,
+  "measured_mean_response_s": {
+   "270": 0.690088,
+   "290": 0.407918,
+   "310": 0.193503,
+   "340": 0.072856,
+   "360": 0.058075,
+   "380": 0.052108,
+   "410": 0.045372,
+   "460": 0.041178,
+   "520": 0.04006,
+   "630": 0.039871
+  },
+  "measured_response_without_limit_s": 0.039775
+ },
+ {
+  "name": "c2-standard-4/C_cpu30x2_r2",
+  "machine_type": "c2-standard-4",
+  "workload": "C_cpu30x2_r2",
+  "rate_per_s": 2,
+  "duration_s": 12,
+  "cores": 1,
+  "clock_hz": 3100200000.0,
+  "memory_gb": 15.63,
+  "services": {
+   "s1": {
+    "threads": 2,
+    "demand_s": 0.273727
+   }
+  },
+  "nodes": {
+   "n1": "s1"
+  },
+  "edges": [],
+  "cpu_used_without_limit_m": 545.2,
+  "limits_m": [
+   460,
+   500,
+   550,
+   580,
+   630,
+   670,
+   710,
+   790,
+   900,
+   1090
+  ],
+  "load_tests_per_limit": 40,
+  "measured_mean_response_s": {
+   "460": 2.639882,
+   "500": 1.486095,
+   "550": 0.497996,
+   "580": 0.419629,
+   "630": 0.388935,
+   "670": 0.368626,
+   "710": 0.354476,
+   "790": 0.319404,
+   "900": 0.289899,
+   "1090": 0.272015
+  },
+  "measured_response_without_limit_s": 0.27303
+ },
+ {
+  "name": "c2-standard-4/M_mem48x1_r8",
+  "machine_type": "c2-standard-4",
+  "workload": "M_mem48x1_r8",
+  "rate_per_s": 8,
+  "duration_s": 6,
+  "cores": 1,
+  "clock_hz": 3100200000.0,
+  "memory_gb": 15.63,
+  "services": {
+   "s1": {
+    "threads": 1,
+    "demand_s": 0.050501
+   }
+  },
+  "nodes": {
+   "n1": "s1"
+  },
+  "edges": [],
+  "cpu_used_without_limit_m": 403.4,
+  "limits_m": [
+   340,
+   370,
+   400,
+   430,
+   460,
+   490,
+   520,
+   580,
+   670,
+   810
+  ],
+  "load_tests_per_limit": 40,
+  "measured_mean_response_s": {
+   "340": 0.737396,
+   "370": 0.520784,
+   "400": 0.240825,
+   "430": 0.07772,
+   "460": 0.056944,
+   "490": 0.051001,
+   "520": 0.048661,
+   "580": 0.047933,
+   "670": 0.04762,
+   "810": 0.047207
+  },
+  "measured_response_without_limit_s": 0.04704
+ },
+ {
+  "name": "c2-standard-4/X_chain5_r4",
+  "machine_type": "c2-standard-4",
+  "workload": "X_chain5_r4",
+  "rate_per_s": 4,
+  "duration_s": 8,
+  "cores": 4,
+  "clock_hz": 3100200000.0,
+  "memory_gb": 15.63,
+  "services": {
+   "s1": {
+    "threads": 1,
+    "demand_s": 0.030811
+   },
+   "s2": {
+    "threads": 1,
+    "demand_s": 0.048024
+   },
+   "s3": {
+    "threads": 1,
+    "demand_s": 0.031791
+   },
+   "s4": {
+    "threads": 1,
+    "demand_s": 0.020636
+   },
+   "s5": {
+    "threads": 1,
+    "demand_s": 0.018809
+   }
+  },
+  "nodes": {
+   "n1": "s1",
+   "n2": "s2",
+   "n3": "s4",
+   "n4": "s5",
+   "n5": "s3",
+   "n6": "s4",
+   "n7": "s5"
+  },
+  "edges": [
+   [
+    "n3",
+    "n4"
+   ],
+   [
+    "n2",
+    "n3"
+   ],
+   [
+    "n1",
+    "n2"
+   ],
+   [
+    "n6",
+    "n7"
+   ],
+   [
+    "n5",
+    "n6"
+   ],
+   [
+    "n1",
+    "n5"
+   ]
+  ],
+  "cpu_used_without_limit_m": 195.1,
+  "limits_m": [
+   170,
+   180,
+   200,
+   210,
+   220,
+   240,
+   250,
+   280,
+   320,
+   390
+  ],
+  "load_tests_per_limit": 40,
+  "measured_mean_response_s": {
+   "170": 1.83662,
+   "180": 1.34565,
+   "200": 0.730122,
+   "210": 0.568569,
+   "220": 0.468546,
+   "240": 0.354584,
+   "250": 0.310122,
+   "280": 0.226326,
+   "320": 0.174359,
+   "390": 0.140914
+  },
+  "measured_response_without_limit_s": 0.11574
+ },
+ {
+  "name": "c3-standard-4/A_cpu15x1_r8",
+  "machine_type": "c3-standard-4",
+  "workload": "A_cpu15x1_r8",
+  "rate_per_s": 8,
+  "duration_s": 6,
+  "cores": 1,
+  "clock_hz": 2700000000.0,
+  "memory_gb": 15.63,
+  "services": {
+   "s1": {
+    "threads": 1,
+    "demand_s": 0.02619
+   }
+  },
+  "nodes": {
+   "n1": "s1"
+  },
+  "edges": [],
+  "cpu_used_without_limit_m": 210.7,
+  "limits_m": [
+   180,
+   190,
+   210,
+   230,
+   240,
+   260,
+   270,
+   310,
+   350,
+   420
+  ],
+  "load_tests_per_limit": 40,
+  "measured_mean_response_s": {
+   "180": 0.643275,
+   "190": 0.458279,
+   "210": 0.120458,
+   "230": 0.052249,
+   "240": 0.04434,
+   "260": 0.035713,
+   "270": 0.032321,
+   "310": 0.027473,
+   "350": 0.0272,
+   "420": 0.02663
+  },
+  "measured_response_without_limit_s": 0.026205
+ },
+ {
+  "name": "c3-standard-4/C_cpu30x2_r2",
+  "machine_type": "c3-standard-4",
+  "workload": "C_cpu30x2_r2",
+  "rate_per_s": 2,
+  "duration_s": 12,
+  "cores": 1,
+  "clock_hz": 2700000000.0,
+  "memory_gb": 15.63,
+  "services": {
+   "s1": {
+    "threads": 2,
+    "demand_s": 0.210792
+   }
+  },
+  "nodes": {
+   "n1": "s1"
+  },
+  "edges": [],
+  "cpu_used_without_limit_m": 426.9,
+  "limits_m": [
+   360,
+   390,
+   430,
+   460,
+   490,
+   520,
+   550,
+   620,
+   700,
+   850
+  ],
+  "load_tests_per_limit": 40,
+  "measured_mean_response_s": {
+   "360": 2.12852,
+   "390": 1.148841,
+   "430": 0.439941,
+   "460": 0.391246,
+   "490": 0.370173,
+   "520": 0.345959,
+   "550": 0.320178,
+   "620": 0.287795,
+   "700": 0.263694,
+   "850": 0.231275
+  },
+  "measured_response_without_limit_s": 0.21016
+ },
+ {
+  "name": "c3-standard-4/M_mem48x1_r8",
+  "machine_type": "c3-standard-4",
+  "workload": "M_mem48x1_r8",
+  "rate_per_s": 8,
+  "duration_s": 6,
+  "cores": 1,
+  "clock_hz": 2700000000.0,
+  "memory_gb": 15.63,
+  "services": {
+   "s1": {
+    "threads": 1,
+    "demand_s": 0.039331
+   }
+  },
+  "nodes": {
+   "n1": "s1"
+  },
+  "edges": [],
+  "cpu_used_without_limit_m": 325.8,
+  "limits_m": [
+   280,
+   300,
+   330,
+   350,
+   370,
+   400,
+   420,
+   470,
+   540,
+   650
+  ],
+  "load_tests_per_limit": 40,
+  "measured_mean_response_s": {
+   "280": 0.577397,
+   "300": 0.426642,
+   "330": 0.107406,
+   "350": 0.053249,
+   "370": 0.042594,
+   "400": 0.038779,
+   "420": 0.038072,
+   "470": 0.037545,
+   "540": 0.037367,
+   "650": 0.037055
+  },
+  "measured_response_without_limit_s": 0.036535
+ },
+ {
+  "name": "c3-standard-4/X_chain5_r4",
+  "machine_type": "c3-standard-4",
+  "workload": "X_chain5_r4",
+  "rate_per_s": 4,
+  "duration_s": 8,
+  "cores": 4,
+  "clock_hz": 2700000000.0,
+  "memory_gb": 15.63,
+  "services": {
+   "s1": {
+    "threads": 1,
+    "demand_s": 0.021201
+   },
+   "s2": {
+    "threads": 1,
+    "demand_s": 0.031968
+   },
+   "s3": {
+    "threads": 1,
+    "demand_s": 0.025882
+   },
+   "s4": {
+    "threads": 1,
+    "demand_s": 0.014268
+   },
+   "s5": {
+    "threads": 1,
+    "demand_s": 0.012695
+   }
+  },
+  "nodes": {
+   "n1": "s1",
+   "n2": "s2",
+   "n3": "s4",
+   "n4": "s5",
+   "n5": "s3",
+   "n6": "s4",
+   "n7": "s5"
+  },
+  "edges": [
+   [
+    "n3",
+    "n4"
+   ],
+   [
+    "n2",
+    "n3"
+   ],
+   [
+    "n1",
+    "n2"
+   ],
+   [
+    "n6",
+    "n7"
+   ],
+   [
+    "n5",
+    "n6"
+   ],
+   [
+    "n1",
+    "n5"
+   ]
+  ],
+  "cpu_used_without_limit_m": 124.3,
+  "limits_m": [
+   105,
+   115,
+   125,
+   135,
+   145,
+   150,
+   160,
+   180,
+   205,
+   250
+  ],
+  "load_tests_per_limit": 40,
+  "measured_mean_response_s": {
+   "105": 2.280821,
+   "115": 1.587605,
+   "125": 1.058852,
+   "135": 0.655098,
+   "145": 0.453114,
+   "150": 0.39413,
+   "160": 0.295967,
+   "180": 0.216833,
+   "205": 0.164322,
+   "250": 0.120903
+  },
+  "measured_response_without_limit_s": 0.080645
+ },
+ {
+  "name": "e2-standard-4/A_cpu15x1_r8",
+  "machine_type": "e2-standard-4",
+  "workload": "A_cpu15x1_r8",
+  "rate_per_s": 8,
+  "duration_s": 6,
+  "cores": 1,
+  "clock_hz": 2200000000.0,
+  "memory_gb": 15.63,
+  "services": {
+   "s1": {
+    "threads": 1,
+    "demand_s": 0.059856
+   }
+  },
+  "nodes": {
+   "n1": "s1"
+  },
+  "edges": [],
+  "cpu_used_without_limit_m": 473.2,
+  "limits_m": [
+   400,
+   440,
+   470,
+   510,
+   540,
+   580,
+   620,
+   690,
+   780,
+   950
+  ],
+  "load_tests_per_limit": 40,
+  "measured_mean_response_s": {
+   "400": 0.719201,
+   "440": 0.425093,
+   "470": 0.203764,
+   "510": 0.086421,
+   "540": 0.073615,
+   "580": 0.066,
+   "620": 0.062744,
+   "690": 0.060695,
+   "780": 0.0604,
+   "950": 0.059957
+  },
+  "measured_response_without_limit_s": 0.059555
+ },
+ {
+  "name": "e2-standard-4/C_cpu30x2_r2",
+  "machine_type": "e2-standard-4",
+  "workload": "C_cpu30x2_r2",
+  "rate_per_s": 2,
+  "duration_s": 12,
+  "cores": 1,
+  "clock_hz": 2200000000.0,
+  "memory_gb": 15.63,
+  "services": {
+   "s1": {
+    "threads": 2,
+    "demand_s": 0.407307
+   }
+  },
+  "nodes": {
+   "n1": "s1"
+  },
+  "edges": [],
+  "cpu_used_without_limit_m": 794.2,
+  "limits_m": [
+   680,
+   730,
+   790,
+   850,
+   910,
+   970,
+   1030,
+   1150,
+   1310,
+   1590
+  ],
+  "load_tests_per_limit": 40,
+  "measured_mean_response_s": {
+   "680": 2.758646,
+   "730": 1.723169,
+   "790": 0.73313,
+   "850": 0.508874,
+   "910": 0.448714,
+   "970": 0.411262,
+   "1030": 0.4061,
+   "1150": 0.422486,
+   "1310": 0.410349,
+   "1590": 0.406092
+  },
+  "measured_response_without_limit_s": 0.403875
+ },
+ {
+  "name": "e2-standard-4/M_mem48x1_r8",
+  "machine_type": "e2-standard-4",
+  "workload": "M_mem48x1_r8",
+  "rate_per_s": 8,
+  "duration_s": 6,
+  "cores": 1,
+  "clock_hz": 2200000000.0,
+  "memory_gb": 15.63,
+  "services": {
+   "s1": {
+    "threads": 1,
+    "demand_s": 0.070251
+   }
+  },
+  "nodes": {
+   "n1": "s1"
+  },
+  "edges": [],
+  "cpu_used_without_limit_m": 549.2,
+  "limits_m": [
+   470,
+   510,
+   550,
+   590,
+   630,
+   670,
+   710,
+   800,
+   910,
+   1100
+  ],
+  "load_tests_per_limit": 40,
+  "measured_mean_response_s": {
+   "470": 0.853998,
+   "510": 0.505829,
+   "550": 0.30153,
+   "590": 0.116682,
+   "630": 0.081852,
+   "670": 0.071552,
+   "710": 0.066646,
+   "800": 0.065692,
+   "910": 0.065318,
+   "1100": 0.065531
+  },
+  "measured_response_without_limit_s": 0.064955
+ },
+ {
+  "name": "e2-standard-4/X_chain5_r4",
+  "machine_type": "e2-standard-4",
+  "workload": "X_chain5_r4",
+  "rate_per_s": 4,
+  "duration_s": 8,
+  "cores": 4,
+  "clock_hz": 2200000000.0,
+  "memory_gb": 15.63,
+  "services": {
+   "s1": {
+    "threads": 1,
+    "demand_s": 0.046702
+   },
+   "s2": {
+    "threads": 1,
+    "demand_s": 0.072695
+   },
+   "s3": {
+    "threads": 1,
+    "demand_s": 0.046205
+   },
+   "s4": {
+    "threads": 1,
+    "demand_s": 0.031565
+   },
+   "s5": {
+    "threads": 1,
+    "demand_s": 0.029258
+   }
+  },
+  "nodes": {
+   "n1": "s1",
+   "n2": "s2",
+   "n3": "s4",
+   "n4": "s5",
+   "n5": "s3",
+   "n6": "s4",
+   "n7": "s5"
+  },
+  "edges": [
+   [
+    "n3",
+    "n4"
+   ],
+   [
+    "n2",
+    "n3"
+   ],
+   [
+    "n1",
+    "n2"
+   ],
+   [
+    "n6",
+    "n7"
+   ],
+   [
+    "n5",
+    "n6"
+   ],
+   [
+    "n1",
+    "n5"
+   ]
+  ],
+  "cpu_used_without_limit_m": 286.6,
+  "limits_m": [
+   240,
+   260,
+   290,
+   310,
+   330,
+   350,
+   370,
+   420,
+   470,
+   570
+  ],
+  "load_tests_per_limit": 40,
+  "measured_mean_response_s": {
+   "240": 2.337145,
+   "260": 1.876082,
+   "290": 1.079592,
+   "310": 0.656085,
+   "330": 0.498341,
+   "350": 0.417163,
+   "370": 0.362649,
+   "420": 0.28363,
+   "470": 0.228094,
+   "570": 0.190407
+  },
+  "measured_response_without_limit_s": 0.174855
+ },
+ {
+  "name": "n2-highmem-4/A_cpu15x1_r8",
+  "machine_type": "n2-highmem-4",
+  "workload": "A_cpu15x1_r8",
+  "rate_per_s": 8,
+  "duration_s": 6,
+  "cores": 1,
+  "clock_hz": 2800300000.0,
+  "memory_gb": 31.35,
+  "services": {
+   "s1": {
+    "threads": 1,
+    "demand_s": 0.044722
+   }
+  },
+  "nodes": {
+   "n1": "s1"
+  },
+  "edges": [],
+  "cpu_used_without_limit_m": 353.8,
+  "limits_m": [
+   300,
+   330,
+   350,
+   380,
+   410,
+   430,
+   460,
+   510,
+   580,
+   710
+  ],
+  "load_tests_per_limit": 40,
+  "measured_mean_response_s": {
+   "300": 0.66828,
+   "330": 0.367699,
+   "350": 0.189932,
+   "380": 0.074572,
+   "410": 0.059276,
+   "430": 0.053607,
+   "460": 0.049714,
+   "510": 0.045903,
+   "580": 0.045159,
+   "710": 0.044409
+  },
+  "measured_response_without_limit_s": 0.044829999999999995
+ },
+ {
+  "name": "n2-highmem-4/C_cpu30x2_r2",
+  "machine_type": "n2-highmem-4",
+  "workload": "C_cpu30x2_r2",
+  "rate_per_s": 2,
+  "duration_s": 12,
+  "cores": 1,
+  "clock_hz": 2800300000.0,
+  "memory_gb": 31.35,
+  "services": {
+   "s1": {
+    "threads": 2,
+    "demand_s": 0.302035
+   }
+  },
+  "nodes": {
+   "n1": "s1"
+  },
+  "edges": [],
+  "cpu_used_without_limit_m": 600.8,
+  "limits_m": [
+   510,
+   550,
+   600,
+   640,
+   690,
+   730,
+   780,
+   870,
+   990,
+   1200
+  ],
+  "load_tests_per_limit": 40,
+  "measured_mean_response_s": {
+   "510": 2.578153,
+   "550": 1.533263,
+   "600": 0.560054,
+   "640": 0.431107,
+   "690": 0.399039,
+   "730": 0.381394,
+   "780": 0.362007,
+   "870": 0.33167,
+   "990": 0.30164,
+   "1200": 0.300156
+  },
+  "measured_response_without_limit_s": 0.30056499999999997
+ },
+ {
+  "name": "n2-highmem-4/M_mem48x1_r8",
+  "machine_type": "n2-highmem-4",
+  "workload": "M_mem48x1_r8",
+  "rate_per_s": 8,
+  "duration_s": 6,
+  "cores": 1,
+  "clock_hz": 2800300000.0,
+  "memory_gb": 31.35,
+  "services": {
+   "s1": {
+    "threads": 1,
+    "demand_s": 0.055525
+   }
+  },
+  "nodes": {
+   "n1": "s1"
+  },
+  "edges": [],
+  "cpu_used_without_limit_m": 444.6,
+  "limits_m": [
+   380,
+   410,
+   440,
+   480,
+   510,
+   540,
+   580,
+   640,
+   730,
+   890
+  ],
+  "load_tests_per_limit": 40,
+  "measured_mean_response_s": {
+   "380": 0.707433,
+   "410": 0.474044,
+   "440": 0.237854,
+   "480": 0.071862,
+   "510": 0.056901,
+   "540": 0.054356,
+   "580": 0.052778,
+   "640": 0.052674,
+   "730": 0.052303,
+   "890": 0.051986
+  },
+  "measured_response_without_limit_s": 0.05196
+ },
+ {
+  "name": "n2-highmem-4/X_chain5_r4",
+  "machine_type": "n2-highmem-4",
+  "workload": "X_chain5_r4",
+  "rate_per_s": 4,
+  "duration_s": 8,
+  "cores": 4,
+  "clock_hz": 2800300000.0,
+  "memory_gb": 31.35,
+  "services": {
+   "s1": {
+    "threads": 1,
+    "demand_s": 0.034284
+   },
+   "s2": {
+    "threads": 1,
+    "demand_s": 0.052238
+   },
+   "s3": {
+    "threads": 1,
+    "demand_s": 0.034735
+   },
+   "s4": {
+    "threads": 1,
+    "demand_s": 0.02307
+   },
+   "s5": {
+    "threads": 1,
+    "demand_s": 0.021282
+   }
+  },
+  "nodes": {
+   "n1": "s1",
+   "n2": "s2",
+   "n3": "s4",
+   "n4": "s5",
+   "n5": "s3",
+   "n6": "s4",
+   "n7": "s5"
+  },
+  "edges": [
+   [
+    "n3",
+    "n4"
+   ],
+   [
+    "n2",
+    "n3"
+   ],
+   [
+    "n1",
+    "n2"
+   ],
+   [
+    "n6",
+    "n7"
+   ],
+   [
+    "n5",
+    "n6"
+   ],
+   [
+    "n1",
+    "n5"
+   ]
+  ],
+  "cpu_used_without_limit_m": 199.0,
+  "limits_m": [
+   170,
+   180,
+   200,
+   210,
+   230,
+   240,
+   260,
+   290,
+   330,
+   400
+  ],
+  "load_tests_per_limit": 40,
+  "measured_mean_response_s": {
+   "170": 2.617158,
+   "180": 2.280455,
+   "200": 1.496164,
+   "210": 1.131183,
+   "230": 0.674878,
+   "240": 0.512966,
+   "260": 0.388296,
+   "290": 0.285928,
+   "330": 0.212363,
+   "400": 0.162869
+  },
+  "measured_response_without_limit_s": 0.128945
+ },
+ {
+  "name": "n2-standard-4/A_cpu15x1_r8",
+  "machine_type": "n2-standard-4",
+  "workload": "A_cpu15x1_r8",
+  "rate_per_s": 8,
+  "duration_s": 6,
+  "cores": 1,
+  "clock_hz": 2800200000.0,
+  "memory_gb": 15.63,
+  "services": {
+   "s1": {
+    "threads": 1,
+    "demand_s": 0.044425
+   }
+  },
+  "nodes": {
+   "n1": "s1"
+  },
+  "edges": [],
+  "cpu_used_without_limit_m": 357.8,
+  "limits_m": [
+   300,
+   330,
+   360,
+   380,
+   410,
+   440,
+   470,
+   520,
+   590,
+   720
+  ],
+  "load_tests_per_limit": 40,
+  "measured_mean_response_s": {
+   "300": 0.702231,
+   "330": 0.353352,
+   "360": 0.112546,
+   "380": 0.076866,
+   "410": 0.057348,
+   "440": 0.052596,
+   "470": 0.048572,
+   "520": 0.045106,
+   "590": 0.044893,
+   "720": 0.044534
+  },
+  "measured_response_without_limit_s": 0.044475
+ },
+ {
+  "name": "n2-standard-4/C_cpu30x2_r2",
+  "machine_type": "n2-standard-4",
+  "workload": "C_cpu30x2_r2",
+  "rate_per_s": 2,
+  "duration_s": 12,
+  "cores": 1,
+  "clock_hz": 2800200000.0,
+  "memory_gb": 15.63,
+  "services": {
+   "s1": {
+    "threads": 2,
+    "demand_s": 0.300357
+   }
+  },
+  "nodes": {
+   "n1": "s1"
+  },
+  "edges": [],
+  "cpu_used_without_limit_m": 599.2,
+  "limits_m": [
+   510,
+   550,
+   600,
+   640,
+   690,
+   730,
+   780,
+   870,
+   990,
+   1200
+  ],
+  "load_tests_per_limit": 40,
+  "measured_mean_response_s": {
+   "510": 2.583414,
+   "550": 1.522493,
+   "600": 0.538926,
+   "640": 0.427191,
+   "690": 0.394896,
+   "730": 0.378581,
+   "780": 0.361163,
+   "870": 0.330371,
+   "990": 0.300215,
+   "1200": 0.299387
+  },
+  "measured_response_without_limit_s": 0.29827000000000004
+ },
+ {
+  "name": "n2-standard-4/M_mem48x1_r8",
+  "machine_type": "n2-standard-4",
+  "workload": "M_mem48x1_r8",
+  "rate_per_s": 8,
+  "duration_s": 6,
+  "cores": 1,
+  "clock_hz": 2800200000.0,
+  "memory_gb": 15.63,
+  "services": {
+   "s1": {
+    "threads": 1,
+    "demand_s": 0.055314
+   }
+  },
+  "nodes": {
+   "n1": "s1"
+  },
+  "edges": [],
+  "cpu_used_without_limit_m": 442.1,
+  "limits_m": [
+   380,
+   410,
+   440,
+   470,
+   510,
+   540,
+   570,
+   640,
+   730,
+   880
+  ],
+  "load_tests_per_limit": 40,
+  "measured_mean_response_s": {
+   "380": 0.673174,
+   "410": 0.504965,
+   "440": 0.200489,
+   "470": 0.081603,
+   "510": 0.05652,
+   "540": 0.054266,
+   "570": 0.053162,
+   "640": 0.052769,
+   "730": 0.052,
+   "880": 0.051913
+  },
+  "measured_response_without_limit_s": 0.05174
+ },
+ {
+  "name": "n2-standard-4/X_chain5_r4",
+  "machine_type": "n2-standard-4",
+  "workload": "X_chain5_r4",
+  "rate_per_s": 4,
+  "duration_s": 8,
+  "cores": 4,
+  "clock_hz": 2800200000.0,
+  "memory_gb": 15.63,
+  "services": {
+   "s1": {
+    "threads": 1,
+    "demand_s": 0.034522
+   },
+   "s2": {
+    "threads": 1,
+    "demand_s": 0.052851
+   },
+   "s3": {
+    "threads": 1,
+    "demand_s": 0.034543
+   },
+   "s4": {
+    "threads": 1,
+    "demand_s": 0.023192
+   },
+   "s5": {
+    "threads": 1,
+    "demand_s": 0.021351
+   }
+  },
+  "nodes": {
+   "n1": "s1",
+   "n2": "s2",
+   "n3": "s4",
+   "n4": "s5",
+   "n5": "s3",
+   "n6": "s4",
+   "n7": "s5"
+  },
+  "edges": [
+   [
+    "n3",
+    "n4"
+   ],
+   [
+    "n2",
+    "n3"
+   ],
+   [
+    "n1",
+    "n2"
+   ],
+   [
+    "n6",
+    "n7"
+   ],
+   [
+    "n5",
+    "n6"
+   ],
+   [
+    "n1",
+    "n5"
+   ]
+  ],
+  "cpu_used_without_limit_m": 206.4,
+  "limits_m": [
+   180,
+   190,
+   210,
+   220,
+   240,
+   250,
+   270,
+   300,
+   340,
+   410
+  ],
+  "load_tests_per_limit": 40,
+  "measured_mean_response_s": {
+   "180": 2.24025,
+   "190": 1.89274,
+   "210": 1.150345,
+   "220": 0.837005,
+   "240": 0.528836,
+   "250": 0.44551,
+   "270": 0.35372,
+   "300": 0.263935,
+   "340": 0.200474,
+   "410": 0.160336
+  },
+  "measured_response_without_limit_s": 0.1298
+ },
+ {
+  "name": "n2d-highcpu-4/A_cpu15x1_r8",
+  "machine_type": "n2d-highcpu-4",
+  "workload": "A_cpu15x1_r8",
+  "rate_per_s": 8,
+  "duration_s": 6,
+  "cores": 1,
+  "clock_hz": 2450000000.0,
+  "memory_gb": 3.83,
+  "services": {
+   "s1": {
+    "threads": 1,
+    "demand_s": 0.030477
+   }
+  },
+  "nodes": {
+   "n1": "s1"
+  },
+  "edges": [],
+  "cpu_used_without_limit_m": 244.8,
+  "limits_m": [
+   210,
+   230,
+   240,
+   260,
+   280,
+   300,
+   320,
+   350,
+   400,
+   490
+  ],
+  "load_tests_per_limit": 40,
+  "measured_mean_response_s": {
+   "210": 0.668349,
+   "230": 0.341861,
+   "240": 0.183267,
+   "260": 0.066006,
+   "280": 0.047808,
+   "300": 0.03827,
+   "320": 0.034117,
+   "350": 0.031931,
+   "400": 0.030972,
+   "490": 0.030915
+  },
+  "measured_response_without_limit_s": 0.030449999999999998
+ },
+ {
+  "name": "n2d-highcpu-4/C_cpu30x2_r2",
+  "machine_type": "n2d-highcpu-4",
+  "workload": "C_cpu30x2_r2",
+  "rate_per_s": 2,
+  "duration_s": 12,
+  "cores": 1,
+  "clock_hz": 2450000000.0,
+  "memory_gb": 3.83,
+  "services": {
+   "s1": {
+    "threads": 2,
+    "demand_s": 0.250457
+   }
+  },
+  "nodes": {
+   "n1": "s1"
+  },
+  "edges": [],
+  "cpu_used_without_limit_m": 498.8,
+  "limits_m": [
+   420,
+   460,
+   500,
+   530,
+   570,
+   610,
+   650,
+   720,
+   820,
+   1000
+  ],
+  "load_tests_per_limit": 40,
+  "measured_mean_response_s": {
+   "420": 2.923667,
+   "460": 1.517785,
+   "500": 0.557957,
+   "530": 0.416493,
+   "570": 0.38839,
+   "610": 0.367111,
+   "650": 0.341054,
+   "720": 0.31392,
+   "820": 0.283178,
+   "1000": 0.248385
+  },
+  "measured_response_without_limit_s": 0.24883
+ },
+ {
+  "name": "n2d-highcpu-4/M_mem48x1_r8",
+  "machine_type": "n2d-highcpu-4",
+  "workload": "M_mem48x1_r8",
+  "rate_per_s": 8,
+  "duration_s": 6,
+  "cores": 1,
+  "clock_hz": 2450000000.0,
+  "memory_gb": 3.83,
+  "services": {
+   "s1": {
+    "threads": 1,
+    "demand_s": 0.046949
+   }
+  },
+  "nodes": {
+   "n1": "s1"
+  },
+  "edges": [],
+  "cpu_used_without_limit_m": 370.1,
+  "limits_m": [
+   310,
+   340,
+   370,
+   400,
+   430,
+   450,
+   480,
+   540,
+   610,
+   740
+  ],
+  "load_tests_per_limit": 40,
+  "measured_mean_response_s": {
+   "310": 1.069834,
+   "340": 0.710137,
+   "370": 0.253559,
+   "400": 0.127617,
+   "430": 0.063243,
+   "450": 0.050764,
+   "480": 0.048142,
+   "540": 0.045508,
+   "610": 0.044952,
+   "740": 0.04408
+  },
+  "measured_response_without_limit_s": 0.043395
+ },
+ {
+  "name": "n2d-highcpu-4/X_chain5_r4",
+  "machine_type": "n2d-highcpu-4",
+  "workload": "X_chain5_r4",
+  "rate_per_s": 4,
+  "duration_s": 8,
+  "cores": 4,
+  "clock_hz": 2450000000.0,
+  "memory_gb": 3.83,
+  "services": {
+   "s1": {
+    "threads": 1,
+    "demand_s": 0.025538
+   },
+   "s2": {
+    "threads": 1,
+    "demand_s": 0.037052
+   },
+   "s3": {
+    "threads": 1,
+    "demand_s": 0.032966
+   },
+   "s4": {
+    "threads": 1,
+    "demand_s": 0.017297
+   },
+   "s5": {
+    "threads": 1,
+    "demand_s": 0.015349
+   }
+  },
+  "nodes": {
+   "n1": "s1",
+   "n2": "s2",
+   "n3": "s4",
+   "n4": "s5",
+   "n5": "s3",
+   "n6": "s4",
+   "n7": "s5"
+  },
+  "edges": [
+   [
+    "n3",
+    "n4"
+   ],
+   [
+    "n2",
+    "n3"
+   ],
+   [
+    "n1",
+    "n2"
+   ],
+   [
+    "n6",
+    "n7"
+   ],
+   [
+    "n5",
+    "n6"
+   ],
+   [
+    "n1",
+    "n5"
+   ]
+  ],
+  "cpu_used_without_limit_m": 149.3,
+  "limits_m": [
+   130,
+   140,
+   150,
+   160,
+   170,
+   180,
+   190,
+   220,
+   250,
+   300
+  ],
+  "load_tests_per_limit": 40,
+  "measured_mean_response_s": {
+   "130": 1.982328,
+   "140": 1.46731,
+   "150": 1.078078,
+   "160": 0.753988,
+   "170": 0.55636,
+   "180": 0.433657,
+   "190": 0.354097,
+   "220": 0.229451,
+   "250": 0.167692,
+   "300": 0.132483
+  },
+  "measured_response_without_limit_s": 0.095065
+ },
+ {
+  "name": "t2d-standard-4/A_cpu15x1_r8",
+  "machine_type": "t2d-standard-4",
+  "workload": "A_cpu15x1_r8",
+  "rate_per_s": 8,
+  "duration_s": 6,
+  "cores": 1,
+  "clock_hz": 2450000000.0,
+  "memory_gb": 15.63,
+  "services": {
+   "s1": {
+    "threads": 1,
+    "demand_s": 0.028582
+   }
+  },
+  "nodes": {
+   "n1": "s1"
+  },
+  "edges": [],
+  "cpu_used_without_limit_m": 227.3,
+  "limits_m": [
+   190,
+   210,
+   230,
+   240,
+   260,
+   280,
+   300,
+   330,
+   380,
+   450
+  ],
+  "load_tests_per_limit": 40,
+  "measured_mean_response_s": {
+   "190": 0.770106,
+   "210": 0.36761,
+   "230": 0.118707,
+   "240": 0.071095,
+   "260": 0.04717,
+   "280": 0.036128,
+   "300": 0.031403,
+   "330": 0.029394,
+   "380": 0.029456,
+   "450": 0.029147
+  },
+  "measured_response_without_limit_s": 0.028560000000000002
+ },
+ {
+  "name": "t2d-standard-4/C_cpu30x2_r2",
+  "machine_type": "t2d-standard-4",
+  "workload": "C_cpu30x2_r2",
+  "rate_per_s": 2,
+  "duration_s": 12,
+  "cores": 1,
+  "clock_hz": 2450000000.0,
+  "memory_gb": 15.63,
+  "services": {
+   "s1": {
+    "threads": 2,
+    "demand_s": 0.230041
+   }
+  },
+  "nodes": {
+   "n1": "s1"
+  },
+  "edges": [],
+  "cpu_used_without_limit_m": 459.0,
+  "limits_m": [
+   390,
+   420,
+   460,
+   490,
+   530,
+   560,
+   600,
+   670,
+   760,
+   920
+  ],
+  "load_tests_per_limit": 40,
+  "measured_mean_response_s": {
+   "390": 2.357923,
+   "420": 1.474347,
+   "460": 0.531106,
+   "490": 0.40301,
+   "530": 0.381224,
+   "560": 0.359229,
+   "600": 0.336159,
+   "670": 0.303688,
+   "760": 0.274021,
+   "920": 0.239626
+  },
+  "measured_response_without_limit_s": 0.22939
+ },
+ {
+  "name": "t2d-standard-4/M_mem48x1_r8",
+  "machine_type": "t2d-standard-4",
+  "workload": "M_mem48x1_r8",
+  "rate_per_s": 8,
+  "duration_s": 6,
+  "cores": 1,
+  "clock_hz": 2450000000.0,
+  "memory_gb": 15.63,
+  "services": {
+   "s1": {
+    "threads": 1,
+    "demand_s": 0.042683
+   }
+  },
+  "nodes": {
+   "n1": "s1"
+  },
+  "edges": [],
+  "cpu_used_without_limit_m": 348.9,
+  "limits_m": [
+   300,
+   320,
+   350,
+   370,
+   400,
+   430,
+   450,
+   510,
+   580,
+   700
+  ],
+  "load_tests_per_limit": 40,
+  "measured_mean_response_s": {
+   "300": 0.731337,
+   "320": 0.386915,
+   "350": 0.167844,
+   "370": 0.109573,
+   "400": 0.05265,
+   "430": 0.043274,
+   "450": 0.041479,
+   "510": 0.041086,
+   "580": 0.040882,
+   "700": 0.040156
+  },
+  "measured_response_without_limit_s": 0.039955000000000004
+ },
+ {
+  "name": "t2d-standard-4/X_chain5_r4",
+  "machine_type": "t2d-standard-4",
+  "workload": "X_chain5_r4",
+  "rate_per_s": 4,
+  "duration_s": 8,
+  "cores": 4,
+  "clock_hz": 2450000000.0,
+  "memory_gb": 15.63,
+  "services": {
+   "s1": {
+    "threads": 1,
+    "demand_s": 0.023028
+   },
+   "s2": {
+    "threads": 1,
+    "demand_s": 0.030748
+   },
+   "s3": {
+    "threads": 1,
+    "demand_s": 0.025441
+   },
+   "s4": {
+    "threads": 1,
+    "demand_s": 0.013741
+   },
+   "s5": {
+    "threads": 1,
+    "demand_s": 0.012688
+   }
+  },
+  "nodes": {
+   "n1": "s1",
+   "n2": "s2",
+   "n3": "s4",
+   "n4": "s5",
+   "n5": "s3",
+   "n6": "s4",
+   "n7": "s5"
+  },
+  "edges": [
+   [
+    "n3",
+    "n4"
+   ],
+   [
+    "n2",
+    "n3"
+   ],
+   [
+    "n1",
+    "n2"
+   ],
+   [
+    "n6",
+    "n7"
+   ],
+   [
+    "n5",
+    "n6"
+   ],
+   [
+    "n1",
+    "n5"
+   ]
+  ],
+  "cpu_used_without_limit_m": 121.9,
+  "limits_m": [
+   100,
+   110,
+   120,
+   130,
+   140,
+   150,
+   160,
+   180,
+   200,
+   240
+  ],
+  "load_tests_per_limit": 40,
+  "measured_mean_response_s": {
+   "100": 2.073674,
+   "110": 1.37382,
+   "120": 0.730982,
+   "130": 0.541179,
+   "140": 0.426055,
+   "150": 0.333279,
+   "160": 0.288022,
+   "180": 0.217844,
+   "200": 0.177341,
+   "240": 0.127798
+  },
+  "measured_response_without_limit_s": 0.080845
+ }
+]

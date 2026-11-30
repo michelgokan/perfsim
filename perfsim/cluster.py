@@ -25,6 +25,8 @@ import matplotlib.pyplot as plt
 import networkx as nx
 from matplotlib.lines import Line2D
 
+from perfsim.environment.settings import Settings
+from perfsim.service_chain.process import Process
 from perfsim import ClusterScheduler, Topology, ServiceChainManager, Utils, \
     MicroserviceEndpointFunction, ServiceChain, Observable, ClusterLogObserver
 
@@ -104,6 +106,8 @@ class Cluster(Observable):
         self.__set_routers_cluster()
 
         self.cluster_scheduler = ClusterScheduler(cluster=self)
+        #: True if the last estimated step ends at a CFS bandwidth event (a quota runs out or a period starts)
+        self.stopped_for_cfs_bandwidth = False
         self.topology.reinitiate_topology()
         super().__init__()
         if self.sim.debug_level > 0:
@@ -290,12 +294,51 @@ class Cluster(Observable):
         if it_takes_more_time_to_finish_at_least_one_thread_before_next_event:
             duration_of_next_event = time_of_next_event - self.sim.time
 
+        # With CFS bandwidth control, a step also ends when a quota runs out or a new enforcement period starts
+        self.stopped_for_cfs_bandwidth = False
+        cfs_time = self._time_of_next_cfs_bandwidth_event()
+        if cfs_time is not None and cfs_time < time_of_next_event:
+            time_of_next_event = cfs_time
+            duration_of_next_event = cfs_time - self.sim.time
+            it_takes_more_time_to_finish_at_least_one_thread_before_next_event = False
+            self.stopped_for_cfs_bandwidth = True
+
         self.notify_observers(event_name="after_calling_is_there_a_thread_that_ends_sooner_function",
                               result=it_takes_more_time_to_finish_at_least_one_thread_before_next_event,
                               time_of_next_event=time_of_next_event,
                               duration_of_next_event=duration_of_next_event)
 
         return time_of_next_event, duration_of_next_event, it_takes_more_time_to_finish_at_least_one_thread_before_next_event
+
+    def _cfs_processes(self) -> set:
+        """Processes with active threads whose CPU limit is enforced as a quota per period."""
+        if not Settings.cfs_bandwidth_control:
+            return set()
+        return {thread.process for thread in self.cluster_scheduler.active_threads
+                if thread.process is not None and thread.process.has_cfs_quota()}
+
+    def _time_of_next_cfs_bandwidth_event(self) -> Union[float, None]:
+        """Simulation time at which the next quota runs out or the next enforcement period starts; ``None`` if no
+        active process has a quota."""
+        processes = self._cfs_processes()
+        if not processes:
+            return None
+        candidates = [Process.cfs_next_period_boundary(self.sim.time)]
+        for process in processes:
+            process.cfs_refresh(self.sim.time)
+            if process.cfs_throttled:
+                continue
+            rate = sum(thread.get_share_proportion() for thread in self.cluster_scheduler.active_threads
+                       if thread.process is process and thread.on_rq and thread.core is not None)
+            if rate > 0:
+                candidates.append(self.sim.time + (process.cfs_quota_ns - process.cfs_runtime_ns) / rate)
+        return min(candidates)
+
+    def update_cfs_bandwidth(self) -> None:
+        """After a step: throttle the processes whose quota is used up, and give a fresh quota to all of them when
+        a new enforcement period has started."""
+        for process in self._cfs_processes():
+            process.cfs_refresh(self.sim.time)
 
     def run_threads_on_hosts(self, duration: float) -> int:
         """
@@ -329,6 +372,7 @@ class Cluster(Observable):
         """
 
         completed_threads = 0
+        cfs_processes = self._cfs_processes()  # before the step: a thread that completes may leave the active set
 
         for thread in self.cluster_scheduler.active_threads:
             current_completed_threads = thread.exec(duration=duration)
@@ -336,6 +380,9 @@ class Cluster(Observable):
             self.notify_observers(event_name="finish_running_a_thread",
                                   current_completed_threads=current_completed_threads,
                                   completed_threads=completed_threads)
+
+        for process in cfs_processes:
+            process.cfs_refresh(self.sim.time)
 
         return completed_threads
 
