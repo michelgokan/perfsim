@@ -27,6 +27,13 @@ class TrafficPrototype:
     """
     TrafficPrototype is a class that holds the traffic configuration, that later on can be used to
     generate traffic for various service chains using a load generator.
+
+    There are two ways to describe a traffic. The synthetic one gives an arrival interval and a duration: requests
+    then arrive at a constant rate and every request does the same work. The observed one replays a workload that
+    was measured on a real system: ``arrival_times_ns`` lists when each batch of requests arrived, and
+    ``demand_factors`` says how much work each of them did, relative to the work that the endpoint functions of the
+    service chain define (1.0 = exactly that work, 1.2 = 20% more). With observed arrivals the arrival interval and
+    the duration are not used.
     """
 
     #: The total number of iterations that requests is going to be generated, which is calculated as the product of
@@ -53,15 +60,68 @@ class TrafficPrototype:
     #: The time in nanoseconds at which the last request is going to be generated.
     __arrival_table: list[int]
 
+    #: Observed arrival times of the batches of requests (in nanoseconds), or None for a constant arrival rate.
+    __observed_arrival_times_ns: Union[List[int], None]
+
+    #: Observed work per batch of requests, relative to the work defined by the endpoint functions: one list for all
+    #: microservices, or one list per microservice name. None means that every request does exactly the defined work.
+    __demand_factors: Union[List[float], Dict[str, List[float]], None]
+
     def __init__(self, name: str, arrival_interval_ns: int = 1, duration: int = 1, parallel_user: int = 1,
-                 start_at: int = 0):
+                 start_at: int = 0, arrival_times_ns: List[int] = None,
+                 demand_factors: Union[List[float], Dict[str, List[float]]] = None):
         self.name = name
         self.__arrival_interval_ns = arrival_interval_ns
         self.__duration = duration
         self.__parallel_user = parallel_user
         self.__start_at = start_at
         self.__arrival_table = []
+        self.__observed_arrival_times_ns = self.__checked_arrival_times(arrival_times_ns)
+        self.__demand_factors = demand_factors
         self.recalc_all_properties()
+        self.__check_demand_factors()
+
+    @staticmethod
+    def __checked_arrival_times(arrival_times_ns: Union[List[int], None]) -> Union[List[int], None]:
+        if arrival_times_ns is None:
+            return None
+        times = [int(round(t)) for t in arrival_times_ns]
+        if len(times) == 0:
+            raise ValueError("arrival_times_ns is empty: an observed traffic needs at least one arrival.")
+        if times[0] < 0 or any(later < earlier for earlier, later in zip(times, times[1:])):
+            raise ValueError("arrival_times_ns must be non-negative and in ascending order.")
+        return times
+
+    def __check_demand_factors(self):
+        factors = self.__demand_factors
+        if factors is None:
+            return
+        for values in (factors.values() if isinstance(factors, dict) else [factors]):
+            if len(values) != self.__iterations_count:
+                raise ValueError("demand_factors needs one value per arrival (" + str(self.__iterations_count) +
+                                 "), got " + str(len(values)) + ".")
+            if any(v <= 0 for v in values):
+                raise ValueError("demand_factors must be positive: a request without work never finishes a thread.")
+
+    @property
+    def is_observed(self) -> bool:
+        """True if the arrivals of this traffic were given explicitly (``arrival_times_ns``)."""
+        return self.__observed_arrival_times_ns is not None
+
+    def demand_factor(self, iteration_id: int, microservice_name: str = None) -> float:
+        """
+        The work of the requests of one arrival, relative to the work that the endpoint function defines.
+
+        :param iteration_id: The index of the arrival (the ``iteration_id`` of a request).
+        :param microservice_name: The microservice that is about to serve the request.
+        :return: 1.0 if no ``demand_factors`` were given, or none for this microservice.
+        """
+        factors = self.__demand_factors
+        if isinstance(factors, dict):
+            factors = factors.get(microservice_name)
+        if factors is None:
+            return 1.0
+        return factors[iteration_id]
 
     @property
     def arrival_table(self):
@@ -130,7 +190,10 @@ class TrafficPrototype:
                         "Change arrival_interval_ns, duration and/or parallel_user instead.")
 
     def recalc_iterations_count(self) -> int:
-        self.__iterations_count = floor(self.__duration * 1000000000 / self.__arrival_interval_ns)
+        if self.__observed_arrival_times_ns is not None:
+            self.__iterations_count = len(self.__observed_arrival_times_ns)
+        else:
+            self.__iterations_count = floor(self.__duration * 1000000000 / self.__arrival_interval_ns)
         return self.__iterations_count
 
     def recalc_requests_count(self) -> int:
@@ -138,7 +201,9 @@ class TrafficPrototype:
         return self.__requests_count
 
     def recalc_arrival_table(self):
-        if self.__start_at > self.__duration:
+        if self.__observed_arrival_times_ns is not None:
+            self.__arrival_table = list(self.__observed_arrival_times_ns)
+        elif self.__start_at > self.__duration:
             self.__arrival_table = []
         else:
             self.__arrival_table = [self.__start_at * 10 ** 9]
@@ -170,8 +235,10 @@ class TrafficPrototype:
         for _traffic_id, _traffic_name in enumerate(conf):
             traffic_prototypes_dict[_traffic_name] = \
                 TrafficPrototype(name=_traffic_name,
-                                 arrival_interval_ns=conf[_traffic_name]["arrival_interval_ns"],
-                                 duration=conf[_traffic_name]["duration"],
-                                 parallel_user=conf[_traffic_name]["parallel_user"])
+                                 arrival_interval_ns=conf[_traffic_name].get("arrival_interval_ns", 1),
+                                 duration=conf[_traffic_name].get("duration", 1),
+                                 parallel_user=conf[_traffic_name].get("parallel_user", 1),
+                                 arrival_times_ns=conf[_traffic_name].get("arrival_times_ns"),
+                                 demand_factors=conf[_traffic_name].get("demand_factors"))
 
         return traffic_prototypes_dict

@@ -120,9 +120,11 @@ class ReplicaThread(Observable):
         self.is_idle = 0
         self.replica = replica
         self.replica_identifier_in_subchain = replica_identifier_in_subchain
+        # The request is set before the node: the work of the thread depends on which request it serves
+        # (observed workloads, see TrafficPrototype.demand_factor).
+        self.parent_request = parent_request
         self.set_node_in_alt_graph(node=node_in_alt_graph, thread_id_in_node=thread_id_in_node)
         self.duration_to_finish = -1
-        self.parent_request = parent_request
         self.subchain_id = subchain_id
         self.process.active_threads_count += 1
         self.parent_request.current_active_threads[self.subchain_id] += 1
@@ -386,10 +388,13 @@ class ReplicaThread(Observable):
         else:
             self.cpu_limits = -1
 
-        self.instructions = func.threads_instructions[thread_id]
+        # In an observed workload a request may do more or less work than the endpoint function defines.
+        demand_factor = self.parent_request.traffic_prototype.demand_factor(
+            iteration_id=self.parent_request.iteration_id, microservice_name=func.microservice.name)
+        self.instructions = func.threads_instructions[thread_id] * demand_factor
         self.cpi = func.threads_avg_cpi[thread_id]
-        self.replica_memory_accesses = func.threads_avg_mem_accesses[thread_id]
-        self.original_instructions = func.threads_instructions[thread_id]
+        self.replica_memory_accesses = func.threads_avg_mem_accesses[thread_id] * demand_factor
+        self.original_instructions = func.threads_instructions[thread_id] * demand_factor
         self.replica_single_core_isolated_cache_misses = func.threads_single_core_isolated_cache_misses[thread_id]
         self.replica_single_core_isolated_cache_refs = func.threads_single_core_isolated_cache_refs[thread_id]
         self.replica_avg_cache_miss_penalty = func.threads_avg_cache_miss_penalty[thread_id]
