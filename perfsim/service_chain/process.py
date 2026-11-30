@@ -20,7 +20,10 @@
 from __future__ import annotations
 
 import copy
+import math
 from typing import TYPE_CHECKING, Dict, Set
+
+from perfsim.environment.settings import Settings
 
 if TYPE_CHECKING:
     from perfsim import MicroserviceEndpointFunction, ReplicaThread, MicroserviceReplica
@@ -70,6 +73,44 @@ class Process:
         self.active_threads_count = 0
         self.threads = set()
         self.ms_replica = ms_replica
+        #: CPU time (core-nanoseconds) that the threads of this process have used in the current enforcement period
+        self.cfs_runtime_ns = 0.0
+        #: True while the quota of the current period is used up (only with ``Settings.cfs_bandwidth_control``)
+        self.cfs_throttled = False
+        self._cfs_period_index = 0
+
+    def has_cfs_quota(self) -> bool:
+        """Is the CPU limit of this process enforced as a quota per period (``Settings.cfs_bandwidth_control``)?"""
+        return Settings.cfs_bandwidth_control and self._cpu_limits != -1
+
+    @property
+    def cfs_quota_ns(self) -> float:
+        """CPU time (core-nanoseconds) that this process may use in one enforcement period."""
+        return self._cpu_limits / 1000 * Settings.cfs_bandwidth_period_ns
+
+    @staticmethod
+    def cfs_period_index(time: float) -> int:
+        """Number of the enforcement period that contains ``time`` (a boundary belongs to the period it starts)."""
+        return math.floor((time - Settings.cfs_bandwidth_phase_ns) / Settings.cfs_bandwidth_period_ns + 1e-9)
+
+    @staticmethod
+    def cfs_next_period_boundary(time: float) -> float:
+        """Simulation time at which the enforcement period after the one that contains ``time`` starts."""
+        return (Settings.cfs_bandwidth_phase_ns +
+                (Process.cfs_period_index(time) + 1) * Settings.cfs_bandwidth_period_ns)
+
+    def cfs_refresh(self, time: float) -> None:
+        """Give the process a fresh quota if a new enforcement period has started, and throttle it if the quota of
+        the current period is used up."""
+        index = Process.cfs_period_index(time)
+        if index != self._cfs_period_index:
+            self._cfs_period_index = index
+            self.cfs_runtime_ns = 0.0
+            self.cfs_throttled = False
+        # One nanosecond of slack: a smaller rest of the quota would give a step that is shorter than the resolution
+        # of the simulation clock, and the simulation would not advance.
+        if self.cfs_runtime_ns >= self.cfs_quota_ns - 1.0:
+            self.cfs_throttled = True
 
     @property
     def active_threads_count(self):

@@ -329,6 +329,10 @@ class LoadGenerator(Observable):
 
         if self._completed_requests == self.total_requests_count:
             self.next_event = "DONE"
+        elif self.sim.cluster.stopped_for_cfs_bandwidth and current_completed_threads == 0:
+            # This step ended because a CPU quota ran out or a new enforcement period started, not because of the
+            # predicted event: estimate again with the new set of throttled processes.
+            self.next_event = "EXEC TIME EST"
         elif (self.prediction_for_the_next_event_after_running_threads == "REQUEST"
               and self.sim.time < self._next_batch_arrival_time
               and len(self.sim.cluster.cluster_scheduler.active_threads) > 0):
