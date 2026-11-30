@@ -329,6 +329,15 @@ class LoadGenerator(Observable):
 
         if self._completed_requests == self.total_requests_count:
             self.next_event = "DONE"
+        elif (self.prediction_for_the_next_event_after_running_threads == "REQUEST"
+              and self.sim.time < self._next_batch_arrival_time
+              and len(self.sim.cluster.cluster_scheduler.active_threads) > 0):
+            # This step ended early: a thread finished before the next batch of requests arrives
+            # (see is_there_a_thread_that_ends_sooner). Going to "REQUEST" now would move the clock to that
+            # arrival while the threads that are still active do no work in between, so every such request
+            # would look slower than it is. Estimate the next event again instead, so that the active
+            # threads keep running until the arrival (or until the next thread ends).
+            self.next_event = "EXEC TIME EST"
         else:
             self.next_event = self.prediction_for_the_next_event_after_running_threads
 
