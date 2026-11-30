@@ -28,12 +28,17 @@ class TrafficPrototype:
     TrafficPrototype is a class that holds the traffic configuration, that later on can be used to
     generate traffic for various service chains using a load generator.
 
-    There are two ways to describe a traffic. The synthetic one gives an arrival interval and a duration: requests
-    then arrive at a constant rate and every request does the same work. The observed one replays a workload that
-    was measured on a real system: ``arrival_times_ns`` lists when each batch of requests arrived, and
-    ``demand_factors`` says how much work each of them did, relative to the work that the endpoint functions of the
-    service chain define (1.0 = exactly that work, 1.2 = 20% more). With observed arrivals the arrival interval and
-    the duration are not used.
+    A traffic is synthetic unless it says otherwise: an arrival interval and a duration, requests at a constant
+    rate, and every request does the work that the endpoint functions of the service chain define. This is the
+    traffic PerfSim always had, and nothing below changes how it is defined or simulated.
+
+    Optionally, a traffic can replay a workload that was measured on a real system. Both inputs are optional and
+    independent of each other; a scenario that gives neither is not affected by them in any way:
+
+    * ``arrival_times_ns`` lists when each batch of requests arrived. If it is given, the arrival interval and the
+      duration are not used.
+    * ``demand_factors`` says how much work the requests of each arrival did, relative to the work that the
+      endpoint functions define (1.0 = exactly that work, 1.2 = 20% more).
     """
 
     #: The total number of iterations that requests is going to be generated, which is calculated as the product of
@@ -107,6 +112,11 @@ class TrafficPrototype:
     def is_observed(self) -> bool:
         """True if the arrivals of this traffic were given explicitly (``arrival_times_ns``)."""
         return self.__observed_arrival_times_ns is not None
+
+    @property
+    def has_demand_factors(self) -> bool:
+        """True if the work per request was given explicitly (``demand_factors``). False for every other traffic."""
+        return self.__demand_factors is not None
 
     def demand_factor(self, iteration_id: int, microservice_name: str = None) -> float:
         """
@@ -233,12 +243,21 @@ class TrafficPrototype:
         traffic_prototypes_dict = {}
 
         for _traffic_id, _traffic_name in enumerate(conf):
-            traffic_prototypes_dict[_traffic_name] = \
-                TrafficPrototype(name=_traffic_name,
-                                 arrival_interval_ns=conf[_traffic_name].get("arrival_interval_ns", 1),
-                                 duration=conf[_traffic_name].get("duration", 1),
-                                 parallel_user=conf[_traffic_name].get("parallel_user", 1),
-                                 arrival_times_ns=conf[_traffic_name].get("arrival_times_ns"),
-                                 demand_factors=conf[_traffic_name].get("demand_factors"))
+            _traffic = conf[_traffic_name]
+            if "arrival_times_ns" in _traffic:
+                # An observed traffic: its arrivals are given, so it needs neither an interval nor a duration.
+                traffic_prototypes_dict[_traffic_name] = \
+                    TrafficPrototype(name=_traffic_name,
+                                     parallel_user=_traffic.get("parallel_user", 1),
+                                     arrival_times_ns=_traffic["arrival_times_ns"],
+                                     demand_factors=_traffic.get("demand_factors"))
+            else:
+                # A synthetic traffic, defined exactly as before: all three keys are required.
+                traffic_prototypes_dict[_traffic_name] = \
+                    TrafficPrototype(name=_traffic_name,
+                                     arrival_interval_ns=_traffic["arrival_interval_ns"],
+                                     duration=_traffic["duration"],
+                                     parallel_user=_traffic["parallel_user"],
+                                     demand_factors=_traffic.get("demand_factors"))
 
         return traffic_prototypes_dict

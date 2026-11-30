@@ -79,6 +79,32 @@ def test_a_synthetic_traffic_is_unchanged():
     assert result["latencies"] == [pytest.approx(100 * MS / FULL, rel=1e-6)] * 2
 
 
+def test_the_observed_inputs_are_optional():
+    """A traffic that gives neither input is a synthetic traffic, defined and checked as it always was."""
+    synthetic = TrafficPrototype(name="t", arrival_interval_ns=500 * MS, duration=1, parallel_user=1)
+    assert not synthetic.is_observed and not synthetic.has_demand_factors
+    assert synthetic.arrival_table == [0, 500 * MS] and synthetic.demand_factor(iteration_id=1) == 1.0
+    from_config = TrafficPrototype.from_config({"t": {"arrival_interval_ns": 500 * MS, "parallel_user": 1,
+                                                      "duration": 1}})["t"]
+    assert from_config.arrival_table == [0, 500 * MS] and not from_config.is_observed
+    # a synthetic traffic still needs its three keys; leaving one out is an error, not a silent default
+    for missing in ("arrival_interval_ns", "duration", "parallel_user"):
+        incomplete = {"arrival_interval_ns": 500 * MS, "parallel_user": 1, "duration": 1}
+        del incomplete[missing]
+        with pytest.raises(KeyError):
+            TrafficPrototype.from_config({"t": incomplete})
+
+
+def test_without_demand_factors_a_thread_keeps_the_exact_work_of_its_endpoint_function():
+    """No factor is applied, not even 1.0: the instruction count stays the integer that the endpoint defines."""
+    with contextlib.redirect_stdout(io.StringIO()):
+        manager = SimulationScenarioManager.from_config(
+            conf=_config({"arrival_interval_ns": 500 * MS, "parallel_user": 1, "duration": 1}))
+        threads = manager.simulations_dict["x"].load_generator.execute_traffic()
+    assert threads and all(type(t.original_instructions) is int and t.original_instructions == 200_000_000
+                           for t in threads)
+
+
 def test_requests_arrive_at_the_observed_times():
     result = _run({"arrival_times_ns": [0, 300 * MS, 1250 * MS], "parallel_user": 1})
     assert result["arrivals"] == [0, 300 * MS, 1250 * MS]
