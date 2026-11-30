@@ -203,14 +203,35 @@ class ReplicaThread(Observable):
         return ((self.replica_memory_accesses / self.original_instructions) *
                 miss_rate * self.replica_avg_cache_miss_penalty)
 
+    def __unthrottled_millicores(self) -> float:
+        """Share of its core that this thread gets while the quota of its process lasts: the core, less what threads
+        of replicas without a quota hold, divided equally among the quota threads on it that are not throttled.
+        Exact when replicas with a limit do not share cores with replicas without one."""
+        others, mine = 0.0, 0
+        for thread in self.core.runqueue.active_threads:
+            if thread.process.has_cfs_quota():
+                mine += 0 if thread.process.cfs_throttled else 1
+            else:
+                others += thread.get_relative_guaranteed_cpu_requests_share()
+        return max(0.0, 1000 - others) / max(1, mine)
+
     def __get_share_proportion(self) -> float:
         millicores = self.get_relative_guaranteed_cpu_requests_share()
+        # the cache penalty depends on the configured size of the replica, with and without a quota
         cache_penalty = self.__recalculate_cache_penalty(millicores=millicores)
+        if self.process.has_cfs_quota():
+            if self.process.cfs_throttled:
+                return 0.0
+            millicores = self.__unthrottled_millicores()
         # _share_considering_cache_miss = ((self.cpi + self.cache_penalty) * (_cpu_requests_share ** 2)) / \
         #                                     (self.cpi * self.core.cpu.max_cpu_requests)
         millicores_to_share = (1024 * millicores) / 1000
         share_considering_cache_miss = (self.cpi * millicores_to_share) / (self.cpi + cache_penalty)
         return share_considering_cache_miss / self.core.cpu.max_cpu_requests
+
+    def get_share_proportion(self) -> float:
+        """Share of one core that this thread gets right now (0 while its process is throttled)."""
+        return self.__get_share_proportion()
 
     def is_runnable(self):
         return self.on_rq and self.instructions > 0 and self.core is not None
@@ -236,6 +257,8 @@ class ReplicaThread(Observable):
         self.instructions -= instructions_to_consume
         self.executed_instructions += instructions_to_consume
         self.vruntime += duration * relative_share_proportion
+        if self.process.has_cfs_quota():
+            self.process.cfs_runtime_ns += duration * relative_share_proportion
         self.notify_observers(event_name=self.after_executing_thread,
                               simultaneous_flag=simultaneous_flag,
                               duration=duration,
@@ -279,6 +302,9 @@ class ReplicaThread(Observable):
 
     def get_exec_time_on_rq(self) -> float:
         relative_share_proportion = self.__get_share_proportion()
+        if relative_share_proportion == 0:  # throttled: it cannot finish before its process gets a new quota
+            self.duration_to_finish = float('inf')
+            return self.duration_to_finish
         self.duration_to_finish = (self.instructions * self.cpi) / \
                                   (self.replica.host.cpu.clock_rate_in_nanohertz * relative_share_proportion)
         return self.duration_to_finish

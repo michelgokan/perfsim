@@ -58,6 +58,20 @@ class Settings:
     The Settings class is a class that contains the settings of the simulation.
     """
 
+    #: How a CPU limit is enforced. ``False`` (default, the behaviour of earlier versions): the threads of a replica
+    #: with a limit always run at a share of a core that adds up to the limit, as if the replica had a slower
+    #: processor. ``True``: as the Linux kernel enforces it (CFS bandwidth control). The replica may use
+    #: ``cpu_limits`` millicores times ``cfs_bandwidth_period_ns`` of CPU time in every period; its threads run at
+    #: the full speed of their cores until this quota is used up, and then wait for the next period.
+    cfs_bandwidth_control: bool = False
+
+    #: Length of an enforcement period in nanoseconds (the kernel's default ``cpu.cfs_period_us`` is 100 ms).
+    cfs_bandwidth_period_ns: int = 100 * 1000 * 1000
+
+    #: Simulation time of the first period boundary. The kernel's period timer is not aligned with the arrival of
+    #: requests, so results can depend on this phase; average over several values if that matters.
+    cfs_bandwidth_phase_ns: int = 0
+
     indices = ['ms_count',
                'sc_edge_bytes',
                'cfs_period_ns',
