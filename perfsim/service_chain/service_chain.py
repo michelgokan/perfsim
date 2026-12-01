@@ -168,6 +168,46 @@ class ServiceChain(nx.MultiDiGraph):
         return ms_dict
 
     @staticmethod
+    def _edges_in_request_order(chain_conf: dict) -> List[str]:
+        """
+        The names of the edges of a chain in an order that the service chain manager can build its graph from.
+
+        The manager attaches the outgoing edges of a node to the copy of the node that was reached last, so an edge
+        must come after the edge that leads to its source. A configuration that lists its edges this way (top-down)
+        is returned unchanged. One that does not (for example bottom-up) used to produce a chain in which every
+        microservice below the first level never ran; its edges are returned in the order in which a request
+        passes them: from each root, an edge and then everything below it.
+
+        :param chain_conf: The configuration of one service chain (``nodes`` and ``edges``).
+        :return: The edge names, each exactly once.
+        """
+        edges = chain_conf["edges"]
+        called = {data["connection"][1] for data in edges.values()}
+        reached = {index for index in chain_conf["nodes"] if index not in called}  # the roots
+        top_down = True
+        for data in edges.values():
+            if data["connection"][0] not in reached:
+                top_down = False
+                break
+            reached.add(data["connection"][1])
+        if top_down:
+            return list(edges)
+
+        ordered = []
+
+        def below(node_index):
+            for name, data in edges.items():
+                if data["connection"][0] == node_index and name not in ordered:
+                    ordered.append(name)
+                    below(data["connection"][1])
+
+        for index in chain_conf["nodes"]:
+            if index not in called:
+                below(index)
+        # Edges that no root leads to (a cycle) keep their place at the end, as they were listed.
+        return ordered + [name for name in edges if name not in ordered]
+
+    @staticmethod
     def from_config(conf: dict, microservice_prototypes_dict) -> dict[str, ServiceChain]:
         """
         Create a service chain from a configuration.
@@ -197,7 +237,7 @@ class ServiceChain(nx.MultiDiGraph):
                 _node = microservices_dict[_node_application_name].endpoint_functions[_node_endpoint_function_name]
                 _sfc_nodes[_node_index] = _node
 
-            for _edge_name in conf[_sfc_name]["edges"]:
+            for _edge_name in ServiceChain._edges_in_request_order(conf[_sfc_name]):
                 _edge_data = conf[_sfc_name]["edges"][_edge_name]
                 _request_size = _edge_data["request_size"]
                 _source_index = _edge_data["connection"][0]
@@ -207,7 +247,10 @@ class ServiceChain(nx.MultiDiGraph):
                 _edge = ServiceChainLink(name=_edge_name, request_size=_request_size, source=_source, dest=_dest)
                 _sfc_edges.append(_edge)
 
-            _nodes = list(_sfc_nodes.values())
+            # The root first: the service chain manager takes the first node as the entry of the chain.
+            _called = {conf[_sfc_name]["edges"][_e]["connection"][1] for _e in conf[_sfc_name]["edges"]}
+            _nodes = [_node for _index, _node in _sfc_nodes.items() if _index not in _called] + \
+                     [_node for _index, _node in _sfc_nodes.items() if _index in _called]
             _edges = _sfc_edges
             _sfc = ServiceChain(name=_sfc_name)
             _sfc.add_nodes_from(nodes_for_adding=_nodes)
