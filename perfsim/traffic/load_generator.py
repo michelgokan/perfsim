@@ -335,12 +335,15 @@ class LoadGenerator(Observable):
             self.next_event = "EXEC TIME EST"
         elif (self.prediction_for_the_next_event_after_running_threads == "REQUEST"
               and self.sim.time < self._next_batch_arrival_time
-              and len(self.sim.cluster.cluster_scheduler.active_threads) > 0):
+              and (len(self.sim.cluster.cluster_scheduler.active_threads) > 0
+                   or self._next_trans_completion_times.peekitem(0)[0] < self._next_batch_arrival_time)):
             # This step ended early: a thread finished before the next batch of requests arrives
             # (see is_there_a_thread_that_ends_sooner). Going to "REQUEST" now would move the clock to that
-            # arrival while the threads that are still active do no work in between, so every such request
-            # would look slower than it is. Estimate the next event again instead, so that the active
-            # threads keep running until the arrival (or until the next thread ends).
+            # arrival. Two things would then be lost in between. Threads that are still active would do no work,
+            # so their requests would look slower than they are. And a request whose thread just finished would
+            # wait for that arrival before its next microservice starts, although its transmission to that
+            # microservice is already under way. Estimate the next event again instead: the active threads keep
+            # running, and a transmission that completes before the arrival starts the next microservice.
             self.next_event = "EXEC TIME EST"
         else:
             self.next_event = self.prediction_for_the_next_event_after_running_threads

@@ -20,15 +20,15 @@ Mean absolute percentage error of the predicted mean response time, over 280 set
 | `A_cpu15x1_r8` one service, one thread, 8 requests/s | 70 | 173.3% | 79.8% | 19.6% |
 | `C_cpu30x2_r2` one service, two threads, 2 requests/s | 70 | 52.2% | 7.8% | 3.3% |
 | `M_mem48x1_r8` one service, memory work, 8 requests/s | 70 | 119.6% | 55.9% | 16.1% |
-| `X_chain5_r4` five services, 4 requests/s | 70 | 1243.7% | 46.9% | 33.6% |
-| all | 280 | 397.2% | 47.6% | 18.2% |
+| `X_chain5_r4` five services, 4 requests/s | 70 | 1243.7% | 57.9% | 32.8% |
+| all | 280 | 397.2% | 50.4% | 18.0% |
 
 Only the 212 settings whose limit is at least the CPU that the workload uses without a limit:
 
 | | commit `f1f1caf` | default mode | quota mode |
 |---|---:|---:|---:|
-| mean absolute percentage error | 432.2% | 55.1% | 16.6% |
-| median of predicted / measured | 1.82 | 1.39 | 1.01 |
+| mean absolute percentage error | 432.2% | 59.4% | 16.1% |
+| median of predicted / measured | 1.82 | 1.44 | 1.01 |
 
 The three columns:
 
@@ -45,6 +45,14 @@ The three columns:
 
 `predictions.json` has one row per setting with the measured value and both predictions, so the tables can be
 recomputed without running the simulator.
+
+**The chain rows changed with the fix of chains** (`tests/test_chain_stages`). `workloads.json` lists the edges of
+the chain callee first, and before that fix PerfSim then simulated only the first level of the chain. The earlier
+version of this table had 46.9% (default mode) and 33.6% (quota mode) for the chain, from that incomplete
+simulation. With all five services simulated the default mode is further off and the quota mode is about where it
+was, so the earlier agreement of the quota mode was partly for the wrong reason. The column of commit `f1f1caf`
+was not computed again; on that commit the chain is simulated incompletely as well. The rows of the three
+workloads with one service are unchanged.
 
 ## The measurements
 
@@ -81,9 +89,10 @@ and 90 ms) and takes the mean.
 ## What is still off
 
 - **Limits below what the workload needs** (68 settings). The service is overloaded and the response time grows
-  during the whole load test. Both modes are about equally far off there (24.1% and 22.9%).
-- **The chain.** Quota mode predicts 0.95 times the measured value at the median for limits that are high enough,
-  and the error stays at 33.6% overall. The cause is not established. Two differences are known: the simulated
+  during the whole load test. Both modes are about equally far off there (22.2% and 23.7%).
+- **The chain.** For limits that are high enough, quota mode predicts 0.85 times the measured value at the
+  median: about half of it just above what the workload needs, and more than it from 1.3 times that on. The
+  error stays at 32.8% overall. The cause is not established. Two differences are known: the simulated
   host has four cores and the real services had three (next point), and a call between two services costs nothing in the simulated scenario
   (latency 0, request size 0).
 - **Three cores with CPU limits.** The simulation of the chain does not finish on a host with three cores when
