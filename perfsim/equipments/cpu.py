@@ -481,7 +481,10 @@ class CPU(Observable):
                                     raise Exception("Are you kidding me?! How come this zombie made its way here?")
                                 self.cores[core_id].runqueue.enqueue_task(thread=lightest_thread_in_busiest_core)
                                 break
-                            elif counter == 1:  # --> break mikonim chon nemishe chizi kand az busiest pair, bikhial sho
+                            elif counter == number_of_cores_in_busiest_pair - 1:
+                                # Nothing can be taken from the busiest pair: its last core was tried. On a host
+                                # with an odd number of cores the last pair has one core only; comparing with 1 here
+                                # never ended the loop for that pair.
                                 break_flag = 1
                                 break
 
