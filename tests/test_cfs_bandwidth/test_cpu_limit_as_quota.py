@@ -24,7 +24,7 @@ MS = 1_000_000  # nanoseconds
 FULL = 1.024    # work per second of a thread that has a core to itself (PerfSim's convention)
 
 
-def _config(cpu_ms_per_request: float, limit_millicores: int, parallel_users: int) -> dict:
+def _config(cpu_ms_per_request: float, limit_millicores: int, parallel_users: int, cores: int = 1) -> dict:
     endpoint = {"instructions": [int(cpu_ms_per_request / 1000 * CLOCK_HZ)], "avg_cpi": [1.0], "avg_cpu_usage": [1],
                 "memory_accesses": [0], "single_core_isolated_cache_misses": [0],
                 "single_core_isolated_cache_refs": [1], "avg_cache_miss_penalty": [0], "avg_blkio_rw": [0],
@@ -32,7 +32,7 @@ def _config(cpu_ms_per_request: float, limit_millicores: int, parallel_users: in
     return {
         "prototypes": {
             "microservices": {"s1": {"work": endpoint}},
-            "hosts": {"node": {"cores_count": 1, "cpu_clock_rate": CLOCK_HZ, "ram_speed": 2675787694,
+            "hosts": {"node": {"cores_count": cores, "cpu_clock_rate": CLOCK_HZ, "ram_speed": 2675787694,
                                "memory_capacity": 16, "storage_speed": 10695000, "storage_capacity": 100,
                                "network_bandwidth": 117300000}},
             "routers": {"r": {"latency": 0, "bandwidth": 1250000000, "ports_count": 8}},
@@ -67,11 +67,11 @@ def _config(cpu_ms_per_request: float, limit_millicores: int, parallel_users: in
                                                  "log_timeline": False}}}}
 
 
-def _latencies_ns(cpu_ms_per_request: float, limit_millicores: int, parallel_users: int = 1) -> list:
+def _latencies_ns(cpu_ms_per_request: float, limit_millicores: int, parallel_users: int = 1, cores: int = 1) -> list:
     """Latencies of ``parallel_users`` requests that all arrive at time 0."""
     with contextlib.redirect_stdout(io.StringIO()):
         manager = SimulationScenarioManager.from_config(
-            conf=_config(cpu_ms_per_request, limit_millicores, parallel_users))
+            conf=_config(cpu_ms_per_request, limit_millicores, parallel_users, cores))
         manager.simulations_dict["x"].load_generator.execute_traffic()
         result = manager.get_all_latencies()["simulation_scenarios"]["x"]["service_chains"]["chain"]
     return [latency for per_request in result["latencies"]["iterations"].values() for latency in per_request.values()]
@@ -116,3 +116,17 @@ def test_requests_that_overlap_share_one_quota(quota):
     # core again and each needs its last 15 ms at half speed.
     latencies = _latencies_ns(40, 500, parallel_users=2)
     assert latencies == [pytest.approx((100 + 15 / (FULL / 2)) * MS, rel=1e-6)] * 2
+
+
+def test_a_limit_of_more_than_one_core_is_a_quota_for_threads_on_several_cores(quota):
+    # Two requests of 100 ms of CPU each arrive together on a host with two cores; the limit is 1500 millicores
+    # (150 ms of CPU per period). Each request has a core to itself, so each has had 75 ms of CPU when the quota is
+    # used up. From 100 ms on each needs its last 25 ms at full speed.
+    latencies = _latencies_ns(100, 1500, parallel_users=2, cores=2)
+    assert latencies == [pytest.approx((100 + 25 / FULL) * MS, rel=1e-6)] * 2
+
+
+def test_without_the_setting_a_limit_of_more_than_one_core_does_not_slow_a_single_thread_down():
+    # One thread cannot use more than its core, so a limit of 1500 millicores leaves it at full speed.
+    assert Settings.cfs_bandwidth_control is False
+    assert _latencies_ns(50, 1500, cores=2) == [pytest.approx(50 * MS / FULL, rel=1e-6)]
