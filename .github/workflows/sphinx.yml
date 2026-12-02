@@ -2,24 +2,30 @@ name: Deploy Sphinx documentation to Pages
 
 on:
   push:
-    branches: [main]  # branch to trigger deployment
+    branches: [main]  # a push to main builds the documentation and deploys it
+  pull_request:       # a pull request only builds it, so a broken documentation build shows before the merge
+  workflow_dispatch:  # allows starting a build and deployment by hand from the Actions tab
 
-permissions:  # Explicitly setting permissions
-  contents: write
-  pages: write
-  id-token: write
+# Runs for the same branch go one after the other. Two pushes to main shortly
+# after each other used to start two deployments at the same time, and GitHub
+# Pages rejected the second one ("in progress deployment"). A run that is
+# already deploying is left to finish (cancel-in-progress: false).
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
+  # Builds the documentation and stores it as the "github-pages" artifact.
+  build:
     runs-on: ubuntu-22.04  # Specifies the runner environment
-    environment:
-      name: github-pages  # This is the required environment name for GitHub Pages deployments
+    permissions:
+      contents: read  # the build only reads the repository
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v3  # Checks out your repository under $GITHUB_WORKSPACE, so your workflow can access it
+        uses: actions/checkout@v6  # Checks out your repository under $GITHUB_WORKSPACE, so your workflow can access it
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v6
         with:
           python-version: '3.12'  # Specify the Python version you need for your project
 
@@ -35,14 +41,31 @@ jobs:
 
       - name: Prepare CNAME
         run: echo 'www.perfsim.com' > docs/_build/html/CNAME  # Creates a CNAME file in the publish directory
-      
+
       - name: Upload Pages Artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: docs/_build/html
 
+  # Deploys the artifact of the build job. This is a job of its own for two
+  # reasons. The deployment asks GitHub for the artifacts of this run. In run
+  # 46945764119 it asked in the same job, 0.4 s after the upload had finished,
+  # and the answer was empty ("No artifacts named github-pages were found"),
+  # although the artifact was stored. And a failed deployment can now be re-run
+  # alone: re-running one job that builds and deploys uploads the artifact a
+  # second time, which the deployment refuses ("Multiple artifacts named
+  # github-pages", actions/deploy-pages issue 338).
+  deploy:
+    if: github.ref == 'refs/heads/main'  # pull requests and other branches are built, never deployed
+    needs: build
+    runs-on: ubuntu-22.04
+    permissions:
+      pages: write     # to deploy to GitHub Pages
+      id-token: write  # to prove that the deployment comes from this workflow run
+    environment:
+      name: github-pages  # This is the required environment name for GitHub Pages deployments
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
