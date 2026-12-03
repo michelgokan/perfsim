@@ -384,7 +384,12 @@ class ReplicaThread(Observable):
             self.cpu_requests_share = self.replica.host.cpu.max_cpu_requests / func.threads_count
 
         if func.microservice.cpu_limits != -1:
-            self.cpu_limits = func.microservice.cpu_limits / func.threads_count
+            # A thread runs on one core at a time, so its own limit is at most one core (as its request above).
+            # A replica with a limit of more than one core keeps the whole limit at its process: there it is
+            # divided among the active threads (Process.get_cpu_request_per_thread) and, with
+            # Settings.cfs_bandwidth_control, it is the quota that the threads use up together on several cores.
+            self.cpu_limits = min(self.replica.host.cpu.max_cpu_requests,
+                                  func.microservice.cpu_limits / func.threads_count)
         else:
             self.cpu_limits = -1
 
@@ -483,9 +488,9 @@ class ReplicaThread(Observable):
     @cpu_limits.setter
     def cpu_limits(self, v):
         if v > 1000:
-            error_message = "CPU limits share cannot be greater than {} in a single " \
-                            "thread placed in a core. {} Given!".format(self.core.cpu.max_cpu_requests, v)
-            raise Exception(error_message)
+            # no reference to self.core here: the limit is set before the thread is placed on a core
+            raise Exception("CPU limits share cannot be greater than 1000 in a single "
+                            "thread placed in a core. {} Given!".format(v))
         else:
             if self.core is not None:
                 self.core.runqueue.decategorize_thread_from_sets(self)
