@@ -17,6 +17,8 @@
 #  Written by Michel Gokan Khan, February 2020
 
 
+from typing import Tuple
+
 import numpy as np
 import pandas as pd
 
@@ -71,6 +73,23 @@ class Settings:
     #: Simulation time of the first period boundary. The kernel's period timer is not aligned with the arrival of
     #: requests, so results can depend on this phase; average over several values if that matters.
     cfs_bandwidth_phase_ns: int = 0
+
+    #: Coefficients ``(a, b)`` of the contention term of the cache model. A thread's cache miss rate, measured in
+    #: isolation, grows by the factor ``1 + a * ln(n) + b``, where ``n`` is the number of co-located active threads
+    #: (see ``cache_contention_scope``). The default is the regression on the test bed of the PerfSim paper; set it
+    #: to use a model that was fitted on another machine.
+    cache_contention_coefficients: Tuple[float, float] = (0.033420389, 0.003341528)
+
+    #: Coefficients ``(a, b)`` of the term for the size of the CPU allocation: the miss rate also grows by the
+    #: factor ``1 + a * ln(m) + b``, where ``m`` is the thread's CPU share in millicores. Default: as above.
+    cache_cpu_size_coefficients: Tuple[float, float] = (-0.02509033, 0.17859156)
+
+    #: Which threads count as co-located in the contention term. ``"core"`` (default, the behaviour of earlier
+    #: versions): the active threads on the thread's own run queue. ``"pair"``: also the active threads on the
+    #: other core of its pair. The two cores of a pair stand for the two hardware threads of a physical core, which
+    #: share its caches and execution units, so a thread there slows down while its sibling is busy, even when
+    #: neither of them has to wait for a core.
+    cache_contention_scope: str = "core"
 
     indices = ['ms_count',
                'sc_edge_bytes',
