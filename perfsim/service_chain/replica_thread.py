@@ -23,6 +23,7 @@ import math
 from typing import TYPE_CHECKING, Tuple, Union
 
 from perfsim import Observable, ReplicaThreadLogObserver, ReplicaThreadTimelineObserver
+from perfsim.environment.settings import Settings
 
 if TYPE_CHECKING:
     from perfsim import MicroserviceReplica, Process, Core, Request, MicroserviceEndpointFunction
@@ -192,13 +193,28 @@ class ReplicaThread(Observable):
         # self._process_backup = self.process
         self.process = None
 
+    def __colocated_active_threads(self) -> int:
+        """Number of active threads that share the cache with this one (itself included): those on its own run
+        queue and, with ``Settings.cache_contention_scope = "pair"``, those on the other core of its pair."""
+        count = len(self.core.runqueue.active_threads)
+        if Settings.cache_contention_scope == "pair":
+            other = self.core.cpu.get_the_other_core_in_pair(core_id=self.core.id_in_cpu)
+            if other is not None:
+                count += len(self.core.cpu.cores[other].runqueue.active_threads)
+        elif Settings.cache_contention_scope != "core":
+            raise ValueError("Settings.cache_contention_scope must be 'core' or 'pair', not %r"
+                             % (Settings.cache_contention_scope,))
+        return count
+
     def __recalculate_cache_penalty(self, millicores: Union[float, int]):
         miss_rate = (self.replica_single_core_isolated_cache_misses / self.replica_single_core_isolated_cache_refs)
-        contention_penalty = 0.033420389 * math.log(len(self.core.runqueue.active_threads)) + 0.003341528
+        a, b = Settings.cache_contention_coefficients
+        contention_penalty = a * math.log(self.__colocated_active_threads()) + b
         # altered_millicores = millicores if millicores >= 100 else 100
         # millicores = (share * self.core.cpu.max_cpu_requests) / 1000
         # |___> it supposed to (1000 * share) / max_cpu_requests
-        cpu_size_penalty = -0.02509033 * math.log(millicores) + 0.17859156
+        a, b = Settings.cache_cpu_size_coefficients
+        cpu_size_penalty = a * math.log(millicores) + b
         miss_rate += miss_rate * cpu_size_penalty
         miss_rate += miss_rate * contention_penalty
 
